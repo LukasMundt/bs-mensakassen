@@ -21,35 +21,48 @@ class Student extends Thread {
                 // 1. Kasse mit der kürzesten Warteschlange auswählen
                 Kasse ausgewaehlteKasse = null;
                 int minWartende = Integer.MAX_VALUE;
-                for (Kasse kasse : kassen) {
-                    int aktuelleWartende = kasse.getWartendeStudierende();
-                    if (aktuelleWartende < minWartende) {
-                        minWartende = aktuelleWartende;
-                        ausgewaehlteKasse = kasse;
+                // Start ++++++ kritischer Abschnitt ++++++++++++++++++++++++++++++++
+                synchronized (kassen) {
+                    // !!!!!!!!!!!!!! Gefahr von Deadlocks
+                    for (Kasse kasse : kassen) {
+                        int aktuelleWartende = kasse.getWartendeStudierende();
+                        if (aktuelleWartende < minWartende) {
+                            minWartende = aktuelleWartende; // warum das?
+                            ausgewaehlteKasse = kasse;
+                        }
                     }
-                }
 
-                // 2. An der ausgewählten Kasse anstellen
-                ausgewaehlteKasse.anstellen();
+                    // 2. An der ausgewählten Kasse anstellen
+                    ausgewaehlteKasse.anstellen();
+                }
+                // Ende ++++++++++++ kritischer Abschnitt ++++++++++++++++++++++++++++
                 if (!MensaSimulation.FAST)
                     System.out.println(Thread.currentThread().getName()
                         + " stellt sich an Kasse " + ausgewaehlteKasse.getId()
                         + " an. Wartende: " + ausgewaehlteKasse.getWartendeStudierende());
 
                 // 3. Bezahlen (exklusiver Zugriff auf die Kasse)
+                // Start ++++++ kritischer Abschnitt ++++++++++++++++++++++++++++++++ (gelöst in Kasse)
                 ausgewaehlteKasse.bezahlen();
+                // Ende ++++++++++++ kritischer Abschnitt ++++++++++++++++++++++++++++
                 if (!MensaSimulation.FAST)
                     System.out.println(Thread.currentThread().getName()
                         + " hat an Kasse " + ausgewaehlteKasse.getId()
                         + " bezahlt. Zähler: " + ausgewaehlteKasse.getZaehler());
 
                 // 4. Kasse verlassen
+                // Start ++++++ kritischer Abschnitt ++++++++++++++++++++++++++++++++ (gelöst in Kasse)
                 ausgewaehlteKasse.verlassen();
+                // Ende ++++++++++++ kritischer Abschnitt ++++++++++++++++++++++++++++
 
                 // 5. Essen gehen (zufällige Wartezeit)
                 if (!MensaSimulation.FAST)
                     Thread.sleep(random.nextInt(1000) + 500); // 500-1500ms
-                mahlzeiten.add(new byte[4096]);
+                // Start ++++++++++++ kritischer Abschnitt ++++++++++++++++++++++++++++
+                synchronized (mahlzeiten) {
+                    mahlzeiten.add(new byte[4096]); // Race condition in der Theorie, aber hier Reihenfolge nicht relevant
+                }
+                // Ende ++++++++++++ kritischer Abschnitt ++++++++++++++++++++++++++++
             }
         } catch (InterruptedException e) {
             System.out.println(Thread.currentThread().getName() + " wurde unterbrochen.");

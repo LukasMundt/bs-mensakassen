@@ -11,35 +11,40 @@ public class Kasse {
         this.id = id;
     }
 
-    public int getId() {
+    public synchronized int getId() {
         return id;
     }
 
-    public int getZaehler() {
+    // Kritischer Abschnitt ++++++++++++++++++++++++++
+    public synchronized int getZaehler() {
         return zaehler;
     }
 
-    public int getWartendeStudierende() {
+    // Kritischer Abschnitt ++++++++++++++++++++++++++
+    public synchronized int getWartendeStudierende() {
         return wartendeStudierende;
     }
 
+    // Kritischer Abschnitt ++++++++++++++++++++++++++
     // Student stellt sich an dieser Kasse an
-    public void anstellen() {
+    public synchronized void anstellen() {
         wartendeStudierende++;
-    }
+    } // Race condition
 
+    // Kritischer Abschnitt ++++++++++++++++++++++++++
     // Student verlässt die Warteschlange (nach dem Bezahlen)
-    public void verlassen() {
-        wartendeStudierende--;
+    public synchronized void verlassen() {
+        wartendeStudierende--; // race condition
 
         if (wartendeStudierende < 0) {
             throw new IllegalStateException("Anzahl wartende Studierende darf nicht kleiner 0 sein!");
         }
     }
 
+    // Kritischer Abschnitt ++++++++++++++++++++++++++
     // Bezahlvorgang: Zähler erhöhen und zufällige Wartezeit simulieren
-    public void bezahlen() throws InterruptedException {
-        zaehler++;
+    public synchronized void bezahlen() throws InterruptedException {
+        zaehler++; // race condition
         if (!MensaSimulation.FAST) {
             // Simuliere Bezahlvorgang (zufällige Wartezeit)
             var random = new Random();

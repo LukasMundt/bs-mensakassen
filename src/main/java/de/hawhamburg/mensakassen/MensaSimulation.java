@@ -5,10 +5,10 @@ import java.util.List;
 
 public class MensaSimulation {
 
-    public static final boolean FAST = false;
+    public static final boolean FAST = true;
 
-    private static int ANZAHL_KASSEN = 5;
-    private static int ANZAHL_STUDENTEN = 100;
+    private static int ANZAHL_KASSEN = 3;
+    private static int ANZAHL_STUDENTEN = 10;
 
     public static void main(String[] args) throws InterruptedException {
         System.out.println("MENSAKASSEN SIMULATION");
