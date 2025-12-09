@@ -8,7 +8,7 @@ public class MensaSimulation {
     public static final boolean FAST = false;
 
     private static int ANZAHL_KASSEN = 3;
-    private static int ANZAHL_STUDENTEN = 10;
+    private static int ANZAHL_STUDENTEN = 50;
 
     public static void main(String[] args) throws InterruptedException {
         System.out.println("MENSAKASSEN SIMULATION");

@@ -22,7 +22,7 @@ class Student extends Thread {
                 Kasse ausgewaehlteKasse = null;
                 int minWartende = Integer.MAX_VALUE;
                 // Start ++++++ kritischer Abschnitt ++++++++++++++++++++++++++++++++
-                // synchronized (kassen) {
+                synchronized (kassen) {
 
                     // !!!!!!!!!!!!!! Gefahr von Deadlocks
                     for (Kasse kasse : kassen) {
@@ -34,9 +34,8 @@ class Student extends Thread {
                     }
 
                     // 2. An der ausgewählten Kasse anstellen
-
                     ausgewaehlteKasse.anstellen();
-                // }
+                }
                 // Ende ++++++++++++ kritischer Abschnitt ++++++++++++++++++++++++++++
                 if (!MensaSimulation.FAST)
                     System.out.println(Thread.currentThread().getName()
@@ -62,8 +61,13 @@ class Student extends Thread {
                     Thread.sleep(random.nextInt(1000) + 500); // 500-1500ms
                 // Start ++++++++++++ kritischer Abschnitt ++++++++++++++++++++++++++++
                 synchronized (mahlzeiten) {
-                    mahlzeiten.add(new byte[4096]); // Race condition in der Theorie, aber hier Reihenfolge nicht relevant
+                    for (byte[] mahlzeit : mahlzeiten) {
+                        mahlzeit[1] = (byte) (mahlzeit[1] + 1);
+                    }
                 }
+                byte[] temp = new byte[4096];
+                temp[1] = 1;
+                mahlzeiten.add(temp); // Race condition in der Theorie, aber hier Reihenfolge nicht relevant
                 // Ende ++++++++++++ kritischer Abschnitt ++++++++++++++++++++++++++++
             }
         } catch (InterruptedException e) {
