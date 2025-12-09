@@ -11,7 +11,7 @@ public class Kasse {
         this.id = id;
     }
 
-    public synchronized int getId() {
+    public int getId() {
         return id;
     }
 

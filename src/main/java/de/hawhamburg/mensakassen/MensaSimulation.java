@@ -5,7 +5,7 @@ import java.util.List;
 
 public class MensaSimulation {
 
-    public static final boolean FAST = true;
+    public static final boolean FAST = false;
 
     private static int ANZAHL_KASSEN = 3;
     private static int ANZAHL_STUDENTEN = 10;

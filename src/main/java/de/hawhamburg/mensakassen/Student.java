@@ -22,7 +22,8 @@ class Student extends Thread {
                 Kasse ausgewaehlteKasse = null;
                 int minWartende = Integer.MAX_VALUE;
                 // Start ++++++ kritischer Abschnitt ++++++++++++++++++++++++++++++++
-                synchronized (kassen) {
+                // synchronized (kassen) {
+
                     // !!!!!!!!!!!!!! Gefahr von Deadlocks
                     for (Kasse kasse : kassen) {
                         int aktuelleWartende = kasse.getWartendeStudierende();
@@ -33,8 +34,9 @@ class Student extends Thread {
                     }
 
                     // 2. An der ausgewählten Kasse anstellen
+
                     ausgewaehlteKasse.anstellen();
-                }
+                // }
                 // Ende ++++++++++++ kritischer Abschnitt ++++++++++++++++++++++++++++
                 if (!MensaSimulation.FAST)
                     System.out.println(Thread.currentThread().getName()
